@@ -1,0 +1,207 @@
+/* ============================================================
+   VectorBlade — стиль v2
+   Вайб: приглушений кіберпанк. Спокійні холодні тони,
+   крупна типографіка скрізь, мінімум анімацій.
+   Display: Chakra Petch (техно-геометрика) | Body: Inter
+   ============================================================ */
+
+:root {
+    --bg:        #0b0f1a;
+    --bg-soft:   #111726;
+    --panel:     #141b2d;
+    --panel-hi:  #1b2438;
+    --line:      #29344d;
+    --text:      #eef2fa;
+    --text-dim:  #94a1bd;
+    --accent:    #4fd6e6;
+    --accent-2:  #7d8cff;
+    --gold:      #f2c45e;
+    --danger:    #ff6b7d;
+    --radius:    12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(180deg, #0d1322 0%, var(--bg) 40%), var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    font-size: 18px;
+    letter-spacing: 0.1px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(79,214,230,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,214,230,0.035) 1px, transparent 1px);
+    background-size: 46px 46px;
+    pointer-events: none;
+    z-index: 0;
+}
+nav, .hero, .wrap, .auth-wrap { position: relative; z-index: 1; }
+
+h1, h2, h3, .display {
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    letter-spacing: 0.3px;
+}
+
+/* navbar */
+nav {
+    display: flex; align-items: center; gap: 34px;
+    padding: 20px 40px;
+    background: rgba(11,15,26,0.9);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 50;
+}
+nav .brand {
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 700; font-size: 24px; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none; color: var(--text);
+}
+nav .brand b { color: var(--accent); }
+nav .brand .mark {
+    display: inline-block; width: 18px; height: 18px;
+    background: var(--accent); transform: rotate(45deg);
+}
+nav a { color: var(--text-dim); text-decoration: none; font-size: 17px; font-weight: 600; }
+nav a:hover, nav a.active { color: var(--text); }
+nav .spacer { flex: 1; }
+nav .who { font-size: 16px; color: var(--text-dim); }
+nav .who b { color: var(--accent); }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 48px 28px 100px; }
+
+/* buttons */
+.btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'Chakra Petch', sans-serif;
+    background: var(--accent); color: #042027;
+    border: none; padding: 15px 30px; border-radius: 10px;
+    font-weight: 700; font-size: 18px; letter-spacing: 0.4px;
+    cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: #6ee0ed; }
+.btn:disabled { background: var(--line); color: var(--text-dim); cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn.ghost:hover { background: transparent; border-color: var(--accent); color: var(--accent); }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+
+/* HERO */
+.hero { padding: 90px 28px 60px; max-width: 1100px; margin: 0 auto; }
+.hero .eyebrow {
+    font-family: 'Chakra Petch', sans-serif;
+    color: var(--accent); font-weight: 600; letter-spacing: 3px;
+    font-size: 15px; text-transform: uppercase; margin-bottom: 18px;
+}
+.hero h1 {
+    font-size: clamp(48px, 8vw, 92px);
+    font-weight: 700; line-height: 1.0; margin-bottom: 24px;
+}
+.hero h1 .cut { color: var(--accent); }
+.hero p.lead { font-size: 21px; color: var(--text-dim); max-width: 620px; margin-bottom: 38px; }
+.hero .cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.section-head { display: flex; align-items: baseline; gap: 16px; margin: 64px 0 26px; flex-wrap: wrap; }
+.section-head h2 { font-size: 34px; font-weight: 700; }
+.section-head .tag { color: var(--text-dim); font-size: 17px; }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+.feature { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.feature:hover { border-color: var(--accent); }
+.feature .ic {
+    width: 44px; height: 44px; background: var(--panel-hi); border-radius: 10px;
+    display: grid; place-items: center; margin-bottom: 16px; font-size: 24px;
+}
+.feature h3 { font-size: 21px; margin-bottom: 8px; }
+.feature p { font-size: 16px; color: var(--text-dim); }
+
+/* LEADERBOARD */
+.board { overflow: hidden; padding: 0; }
+.board table { width: 100%; border-collapse: collapse; }
+.board th {
+    font-family: 'Chakra Petch', sans-serif;
+    text-align: left; padding: 18px 26px; font-size: 14px;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-dim); border-bottom: 1px solid var(--line);
+}
+.board th.r { text-align: right; }
+.board td { padding: 18px 26px; border-bottom: 1px solid rgba(41,52,77,0.5); font-size: 19px; }
+.board td.r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; font-family: 'Chakra Petch', sans-serif; }
+.board tr:last-child td { border-bottom: none; }
+.board tr:hover td { background: var(--panel-hi); }
+.rank {
+    display: inline-grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 8px; background: var(--panel-hi);
+    font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 16px; color: var(--text-dim);
+}
+.rank.g1 { background: rgba(242,196,94,0.16); color: var(--gold); }
+.rank.g2 { background: rgba(200,210,225,0.12); color: #c8d2e1; }
+.rank.g3 { background: rgba(205,127,80,0.16); color: #d08a5a; }
+.score-val { color: var(--accent); }
+
+/* SHOP */
+.wallet { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 32px; }
+.wallet .coins { display: flex; align-items: center; gap: 14px; }
+.wallet .coin-ic {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe7a3, var(--gold));
+    display: grid; place-items: center; color: #5a3d00; font-weight: 800; font-size: 20px;
+}
+.wallet .amount { font-family: 'Chakra Petch', sans-serif; font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wallet .amount span { font-size: 17px; color: var(--text-dim); font-weight: 600; margin-left: 8px; font-family: 'Inter', sans-serif; }
+
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; }
+.item:hover { border-color: var(--accent-2); }
+.item .preview {
+    height: 120px; border-radius: 10px; margin-bottom: 18px;
+    display: grid; place-items: center; font-size: 46px; border: 1px solid var(--line);
+}
+.preview.hp     { background: radial-gradient(circle at 50% 40%, rgba(255,107,125,0.22), var(--bg-soft)); }
+.preview.space  { background: radial-gradient(circle at 70% 20%, #232a55, #0a0a1a); }
+.preview.sunset { background: linear-gradient(160deg, #f0875e, #bd4a7e 60%, #2a1a3e); }
+.item h3 { font-size: 22px; margin-bottom: 8px; }
+.item p.desc { font-size: 16px; color: var(--text-dim); flex: 1; margin-bottom: 18px; }
+.item .price-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.item .price { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 22px; color: var(--gold); display: flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.item .price .c { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe7a3, var(--gold)); display: inline-block; }
+.badge-owned { background: rgba(79,214,230,0.12); color: var(--accent); border: 1px solid rgba(79,214,230,0.3); padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 16px; }
+
+/* LOGIN */
+.auth-wrap { min-height: calc(100vh - 82px); display: grid; place-items: center; padding: 28px; }
+.auth-card { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 44px 38px; position: relative; overflow: hidden; }
+.auth-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+.auth-card .mark-big { width: 50px; height: 50px; background: var(--accent); transform: rotate(45deg); margin: 0 auto 26px; }
+.auth-card h1 { text-align: center; font-size: 30px; margin-bottom: 8px; }
+.auth-card .sub { text-align: center; color: var(--text-dim); font-size: 16px; margin-bottom: 30px; }
+.field { margin-bottom: 20px; }
+.field label { display: block; font-size: 15px; color: var(--text-dim); margin-bottom: 9px; font-weight: 600; }
+.field input { width: 100%; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 15px 16px; color: var(--text); font-size: 18px; font-family: 'Inter', sans-serif; }
+.field input:focus { outline: none; border-color: var(--accent); }
+.auth-card .btn { width: 100%; justify-content: center; margin-top: 10px; font-size: 19px; }
+.note { text-align: center; font-size: 15px; color: var(--text-dim); margin-top: 22px; }
+
+/* messages */
+.msg { padding: 14px 18px; border-radius: 10px; font-size: 16px; margin-bottom: 20px; display: none; }
+.msg.show { display: block; }
+.msg.err { background: rgba(255,107,125,0.12); color: var(--danger); border: 1px solid rgba(255,107,125,0.3); }
+.msg.ok  { background: rgba(79,214,230,0.12); color: var(--accent); border: 1px solid rgba(79,214,230,0.3); }
+
+.empty { text-align: center; color: var(--text-dim); padding: 46px; font-size: 18px; }
+.loading { text-align: center; color: var(--text-dim); padding: 34px; font-size: 18px; }
+
+@media (max-width: 600px) {
+    body { font-size: 17px; }
+    nav { gap: 18px; padding: 16px 20px; }
+    nav .brand { font-size: 21px; }
+    .hero { padding: 56px 20px 40px; }
+    .board th, .board td { padding: 14px 16px; }
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorBlade — розрізай. зростай. пануй.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="nav"></div>
+
+    <!-- HERO -->
+    <header class="hero slash">
+        <div class="eyebrow">Аркада на реакцію</div>
+        <h1>Розрізай фігури.<br>Тримай <span class="cut">серію.</span></h1>
+        <p class="lead">
+            VectorBlade — швидка аркада, де ти розсікаєш геометричні фігури на льоту,
+            набиваєш комбо й женеш свій рекорд угору. Один промах — і серія обірвана.
+        </p>
+        <div class="cta-row">
+            <a href="#" id="ghBtn" class="btn" target="_blank" rel="noopener">⬇ Завантажити гру (GitHub)</a>
+            <a href="shop.html" class="btn ghost">Заглянути в магазин</a>
+        </div>
+    </header>
+
+    <div class="wrap" style="padding-top:0;">
+
+        <!-- ФІЧІ -->
+        <div class="section-head">
+            <h2>Що всередині</h2>
+            <span class="tag">геймплей у двох словах</span>
+        </div>
+        <div class="features">
+            <div class="feature">
+                <div class="ic">🗡️</div>
+                <h3>Точний розріз</h3>
+                <p>Веди клинок крізь фігури. Чистий рух = більше очок.</p>
+            </div>
+            <div class="feature">
+                <div class="ic">📈</div>
+                <h3>Різні рівні складності</h3>
+                <p>Що далі — то швидше: фігури летять частіше, місця на помилку менше.</p>
+            </div>
+            <div class="feature">
+                <div class="ic">🏆</div>
+                <h3>Ачивки та рівні</h3>
+                <p>Відкривай досягнення, качай рівень профілю, фарми XP.</p>
+            </div>
+            <div class="feature">
+                <div class="ic">🛒</div>
+                <h3>Магазин</h3>
+                <p>Витрачай зароблені очки на додаткове HP та нові фони.</p>
+            </div>
+        </div>
+
+        <!-- ЛІДЕРБОРД -->
+        <div class="section-head">
+            <h2>Топ-10 гравців</h2>
+            <span class="tag">за найкращим забігом</span>
+        </div>
+        <div class="panel board">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:70px;">#</th>
+                        <th>Гравець</th>
+                        <th class="r">Очки</th>
+                    </tr>
+                </thead>
+                <tbody id="board-body">
+                    <tr><td colspan="3" class="loading">Завантаження…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const GITHUB_URL = 'https://github.com/Elemental05/VectorBlade';
+        document.getElementById('ghBtn').href = GITHUB_URL;
+
+        document.getElementById('nav').innerHTML = renderNav('home');
+
+        // топ-10
+        (async () => {
+            const body = document.getElementById('board-body');
+            try {
+                const rows = await apiGet('/scores');
+                if (!rows.length) {
+                    body.innerHTML = '<tr><td colspan="3" class="empty">Поки що порожньо — стань першим!</td></tr>';
+                    return;
+                }
+                body.innerHTML = rows.map((row, i) => {
+                    const rank = i + 1;
+                    const cls = rank === 1 ? 'g1' : rank === 2 ? 'g2' : rank === 3 ? 'g3' : '';
+                    return `<tr>
+                        <td><span class="rank ${cls}">${rank}</span></td>
+                        <td>${escapeHtml(row.name)}</td>
+                        <td class="r"><span class="score-val">${fmt(row.score)}</span></td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                body.innerHTML = '<tr><td colspan="3" class="empty">Не вдалося завантажити рейтинг. Сервер запущено?</td></tr>';
+            }
+        })();
+    </script>
+</body>
+</html>

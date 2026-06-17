@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorBlade — магазин</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="nav"></div>
+
+    <div class="wrap">
+        <div class="section-head" style="margin-top:0;">
+            <h2>Магазин</h2>
+            <span class="tag">витрачай зароблені очки</span>
+        </div>
+
+        <div id="msg" class="msg"></div>
+
+        <!-- гаманець -->
+        <div class="wallet panel">
+            <div class="coins">
+                <div class="coin-ic">◈</div>
+                <div>
+                    <div class="amount"><span id="balance">—</span><span>очок</span></div>
+                </div>
+            </div>
+            <div style="color:var(--text-dim);font-size:14px;">
+                Куплене HP: <b id="hpCount" style="color:var(--danger);">0</b>
+            </div>
+        </div>
+
+        <!-- товари -->
+        <div id="shop" class="shop-grid">
+            <div class="loading" style="grid-column:1/-1;">Завантаження товарів…</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('nav').innerHTML = renderNav('shop');
+
+        // --- захист: без логіну показуємо запрошення увійти (без редіректу-петлі) ---
+        const user = getUser();
+        if (!user) {
+            document.querySelector('.wrap').innerHTML = `
+                <div class="section-head" style="margin-top:0;">
+                    <h2>Магазин</h2>
+                </div>
+                <div class="panel" style="text-align:center; padding:48px;">
+                    <p style="font-size:19px; margin-bottom:24px; color:var(--text-dim);">
+                        Щоб купувати, спершу увійди у свій акаунт.
+                    </p>
+                    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+                        <a href="login.html" class="btn">Увійти</a>
+                        <a href="index.html" class="btn ghost">На головну</a>
+                    </div>
+                </div>`;
+            throw new Error('not logged in — stop script');
+        }
+
+        const HP_BASE_PRICE = 1000;   // має збігатися з сервером
+        const msg = document.getElementById('msg');
+        const shopEl = document.getElementById('shop');
+        const balanceEl = document.getElementById('balance');
+        const hpCountEl = document.getElementById('hpCount');
+
+        let state = { coins: 0, extra_hp: 0, items: [], owned: new Set() };
+
+        function showMsg(text, type) {
+            msg.textContent = text;
+            msg.className = 'msg show ' + type;
+            clearTimeout(showMsg._t);
+            showMsg._t = setTimeout(() => msg.className = 'msg', 3500);
+        }
+
+        // ціна HP залежно від кількості вже куплених
+        function hpPrice() {
+            return HP_BASE_PRICE * Math.pow(2, state.extra_hp);
+        }
+
+        // прев'ю-клас для фону
+        function previewClass(code) {
+            if (code === 'EXTRA_HP') return 'hp';
+            if (code === 'BG_SPACE') return 'space';
+            if (code === 'BG_SUNSET') return 'sunset';
+            return '';
+        }
+        function previewIcon(code) {
+            if (code === 'EXTRA_HP') return '❤️';
+            if (code === 'BG_SPACE') return '🌌';
+            if (code === 'BG_SUNSET') return '🌅';
+            return '◈';
+        }
+
+        async function loadAll() {
+            try {
+                const [profile, items, owned] = await Promise.all([
+                    apiGet('/profile/' + encodeURIComponent(user)),
+                    apiGet('/shop'),
+                    apiGet('/owned/' + encodeURIComponent(user))
+                ]);
+                state.coins = Number(profile.coins || 0);
+                state.extra_hp = Number(profile.extra_hp || 0);
+                state.items = items;
+                state.owned = new Set(owned.map(o => o.item_code));
+                render();
+            } catch (e) {
+                shopEl.innerHTML = '<div class="empty" style="grid-column:1/-1;">Не вдалося завантажити магазин. Сервер запущено?</div>';
+            }
+        }
+
+        function render() {
+            balanceEl.textContent = fmt(state.coins);
+            hpCountEl.textContent = state.extra_hp;
+
+            // HP завжди першим, далі фони
+            const order = { hp: 0, background: 1 };
+            const sorted = [...state.items].sort((a, b) => order[a.item_type] - order[b.item_type]);
+
+            shopEl.innerHTML = sorted.map(item => {
+                const isHp = item.item_type === 'hp';
+                const price = isHp ? hpPrice() : item.price;
+                const owned = !isHp && state.owned.has(item.code);
+                const canAfford = state.coins >= price;
+
+                let action;
+                if (owned) {
+                    action = `<span class="badge-owned">✓ Придбано</span>`;
+                } else {
+                    action = `<button class="btn" ${canAfford ? '' : 'disabled'}
+                                onclick="buy('${item.code}')">
+                                ${canAfford ? 'Купити' : 'Замало очок'}
+                              </button>`;
+                }
+
+                const priceBlock = owned
+                    ? ''
+                    : `<span class="price"><span class="c"></span>${fmt(price)}</span>`;
+
+                // для HP показуємо підказку про зростання ціни
+                const hpHint = isHp
+                    ? `<p class="desc">${escapeHtml(item.description)}<br>
+                       <span style="color:var(--blade);">Наступне HP: ${fmt(hpPrice())} очок</span></p>`
+                    : `<p class="desc">${escapeHtml(item.description || '')}</p>`;
+
+                return `
+                <div class="item">
+                    <div class="preview ${previewClass(item.code)}">${previewIcon(item.code)}</div>
+                    <h3>${escapeHtml(item.title)}</h3>
+                    ${hpHint}
+                    <div class="price-row">
+                        ${priceBlock}
+                        ${action}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function buy(code) {
+            try {
+                const res = await apiPost('/buy', { username: user, code });
+                if (res.ok) {
+                    // оновлюємо локальний стан
+                    state.coins -= res.spent;
+                    if (code === 'EXTRA_HP') state.extra_hp = res.extra_hp;
+                    else state.owned.add(code);
+
+                    const item = state.items.find(i => i.code === code);
+                    showMsg(`Придбано: ${item ? item.title : code} (−${fmt(res.spent)} очок)`, 'ok');
+                    render();
+                } else {
+                    const map = {
+                        'not enough coins': 'Не вистачає очок.',
+                        'already owned': 'Це вже придбано.',
+                        'item not found': 'Товар не знайдено.',
+                        'profile not found': 'Профіль не знайдено — зіграй хоча б раз.'
+                    };
+                    showMsg(map[res.error] || 'Не вдалося купити.', 'err');
+                }
+            } catch (e) {
+                showMsg('Сервер недоступний.', 'err');
+            }
+        }
+
+        loadAll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorBlade — вхід</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="nav"></div>
+
+    <div class="auth-wrap">
+        <div class="auth-card slash">
+            <div class="mark-big"></div>
+            <h1>Вхід у VectorBlade</h1>
+            <p class="sub">Той самий нік і пароль, що в грі.<br>Нового гравця створимо автоматично.</p>
+
+            <div id="msg" class="msg"></div>
+
+            <div class="field">
+                <label for="u">Нікнейм</label>
+                <input id="u" type="text" autocomplete="username" maxlength="32" placeholder="напр. Player3">
+            </div>
+            <div class="field">
+                <label for="p">Пароль</label>
+                <input id="p" type="password" autocomplete="current-password" placeholder="••••••••">
+            </div>
+
+            <button id="go" class="btn">Увійти</button>
+
+            <p class="note">Немає акаунта? Просто введи нік і пароль — створимо новий.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('nav').innerHTML = renderNav('login');
+
+        const msg = document.getElementById('msg');
+        const uEl = document.getElementById('u');
+        const pEl = document.getElementById('p');
+        const goEl = document.getElementById('go');
+
+        function showMsg(text, type) {
+            msg.textContent = text;
+            msg.className = 'msg show ' + type;
+        }
+
+        async function doLogin() {
+            const username = uEl.value.trim();
+            const password = pEl.value;
+
+            if (!username || !password) {
+                showMsg('Заповни нік і пароль.', 'err');
+                return;
+            }
+
+            goEl.disabled = true;
+            goEl.textContent = 'Заходимо…';
+
+            try {
+                const res = await apiPost('/login', { username, password });
+                if (res.ok) {
+                    setUser(username);
+                    showMsg(res.registered ? 'Акаунт створено! Заходимо…' : 'Вхід виконано!', 'ok');
+                    setTimeout(() => location.href = 'shop.html', 600);
+                } else {
+                    const map = {
+                        'wrong password': 'Невірний пароль.',
+                        'username and password required': 'Заповни обидва поля.',
+                        'try again': 'Спробуй ще раз.'
+                    };
+                    showMsg(map[res.error] || 'Не вдалося увійти.', 'err');
+                    goEl.disabled = false;
+                    goEl.textContent = 'Увійти';
+                }
+            } catch (e) {
+                showMsg('Сервер недоступний. Він запущений?', 'err');
+                goEl.disabled = false;
+                goEl.textContent = 'Увійти';
+            }
+        }
+
+        goEl.addEventListener('click', doLogin);
+        pEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+        uEl.addEventListener('keydown', e => { if (e.key === 'Enter') pEl.focus(); });
+
+        // якщо вже залогінений — підказати
+        if (getUser()) {
+            showMsg('Ти вже увійшов як ' + getUser() + '. Можеш зайти знову іншим ніком.', 'ok');
+        }
+    </script>
+</body>
+</html>
